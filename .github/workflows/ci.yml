@@ -52,7 +52,7 @@ jobs:
       - name: TruffleHog secret scanning
         uses: trufflesecurity/trufflehog@main
         with:
-          extra_args: --results=verified,unknown
+          extra_args: --results=verified,unknown --fail
 
       # Run tests and generate a coverage report.
       - name: Pytest and coverage
