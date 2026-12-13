@@ -35,3 +35,6 @@ dev = [
     "pytest-cov (>=7.1.0,<8.0.0)",
     "cyclonedx-bom (>=9.0.0,<10.0.0) ; python_version >= \"3.14\" and python_version < \"4\""
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = ["SIM117"]

@@ -1,0 +1,66 @@
+name: Continuous Integration
+
+# Run CI on pull requests and pushes to main.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download the repository code.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Set up Python.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # Install Poetry.
+      - name: Install Poetry
+        run: pip install poetry==2.5.1
+
+      # Install project dependencies.
+      - name: Install dependencies
+        run: poetry install
+
+      # Check code formatting.
+      - name: Ruff formatting check
+        run: poetry run ruff format --check rekor_monitor tests
+
+      # Check code quality.
+      - name: Ruff linting check
+        run: poetry run ruff check rekor_monitor tests
+
+      # Scan for security vulnerabilities.
+      - name: Bandit security scan
+        run: poetry run bandit -r rekor_monitor
+
+      # Scan for exposed secrets.
+      - name: TruffleHog secret scanning
+        uses: trufflesecurity/trufflehog@main
+        with:
+          extra_args: --results=verified,unknown
+
+      # Run tests and generate a coverage report.
+      - name: Pytest and coverage
+        run: poetry run pytest --cov=rekor_monitor --cov-report=term-missing --cov-report=xml
+
+      # Upload the coverage report to GitHub.
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml

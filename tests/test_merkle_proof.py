@@ -36,7 +36,9 @@ def test_compute_leaf_hash():
 
     assert actual_hash == expected_hash
 
+
 # Additional tests for the Merkle proof functions
+
 
 def test_hasher_size():
     # SHA-256 produces a 32-byte hash.
@@ -101,9 +103,7 @@ def test_root_from_inclusion_proof():
 
     leaf_hash = DefaultHasher.hash_leaf(b"hello")
 
-    result = root_from_inclusion_proof(
-        DefaultHasher, 0, 1, leaf_hash, []
-    )
+    result = root_from_inclusion_proof(DefaultHasher, 0, 1, leaf_hash, [])
 
     assert result == leaf_hash
 
@@ -115,9 +115,7 @@ def test_invalid_inclusion_index():
     leaf_hash = DefaultHasher.hash_leaf(b"hello")
 
     with pytest.raises(ValueError):
-        root_from_inclusion_proof(
-            DefaultHasher, 2, 1, leaf_hash, []
-        )
+        root_from_inclusion_proof(DefaultHasher, 2, 1, leaf_hash, [])
 
 
 def test_verify_consistency_same_tree():
@@ -170,14 +168,7 @@ def test_verify_inclusion_single_leaf():
 
     leaf_hash = DefaultHasher.hash_leaf(b"hello").hex()
 
-    verify_inclusion(
-        DefaultHasher,
-        0,
-        1,
-        leaf_hash,
-        [],
-        leaf_hash
-    )
+    verify_inclusion(DefaultHasher, 0, 1, leaf_hash, [], leaf_hash)
 
 
 def test_chain_inner_left():
@@ -216,7 +207,6 @@ def test_chain_inner_right_only():
     assert chain_inner_right(DefaultHasher, leaf, [sibling], 1) == expected
 
 
-
 def test_chain_border_right():
     # Combine a hash with another hash along the tree border.
     from rekor_monitor.merkle_proof import DefaultHasher, chain_border_right
@@ -230,19 +220,12 @@ def test_chain_border_right():
     assert chain_border_right(DefaultHasher, right, [left]) == expected
 
 
-
 def test_invalid_leaf_hash_size():
     # Reject leaf hashes that are not the correct length.
     from rekor_monitor.merkle_proof import DefaultHasher, root_from_inclusion_proof
 
     with pytest.raises(ValueError, match="unexpected size"):
-        root_from_inclusion_proof(
-            DefaultHasher,
-            0,
-            1,
-            b"too-short",
-            []
-        )
+        root_from_inclusion_proof(DefaultHasher, 0, 1, b"too-short", [])
 
 
 def test_verify_inclusion_debug(capsys):
@@ -251,15 +234,7 @@ def test_verify_inclusion_debug(capsys):
 
     leaf_hash = DefaultHasher.hash_leaf(b"hello").hex()
 
-    verify_inclusion(
-        DefaultHasher,
-        0,
-        1,
-        leaf_hash,
-        [],
-        leaf_hash,
-        debug=True
-    )
+    verify_inclusion(DefaultHasher, 0, 1, leaf_hash, [], leaf_hash, debug=True)
 
     output = capsys.readouterr().out
 

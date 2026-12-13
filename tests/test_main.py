@@ -5,10 +5,10 @@ from unittest.mock import Mock, patch
 import pytest
 
 from rekor_monitor.main import (
+    consistency,
+    get_latest_checkpoint,
     get_log_entry,
     get_verification_proof,
-    get_latest_checkpoint,
-    consistency,
 )
 
 
@@ -135,14 +135,12 @@ def test_inclusion_success(tmp_path, capsys):
                 "content": base64.b64encode(b"fake-signature").decode(),
                 "publicKey": {
                     "content": base64.b64encode(b"fake-certificate").decode()
-                }
+                },
             }
         }
     }
 
-    encoded_body = base64.b64encode(
-        json.dumps(fake_body).encode()
-    ).decode()
+    encoded_body = base64.b64encode(json.dumps(fake_body).encode()).decode()
 
     fake_entry = {"body": encoded_body}
 
@@ -150,16 +148,17 @@ def test_inclusion_success(tmp_path, capsys):
         "logIndex": 123,
         "treeSize": 200,
         "hashes": [],
-        "rootHash": "fake-root-hash"
+        "rootHash": "fake-root-hash",
     }
 
     # Simulate verification without contacting Rekor.
-    with patch("rekor_monitor.main.get_log_entry", return_value=fake_entry), \
-         patch("rekor_monitor.main.get_verification_proof", return_value=fake_proof), \
-         patch("rekor_monitor.main.extract_public_key", return_value=b"fake-public-key"), \
-         patch("rekor_monitor.main.verify_artifact_signature") as mock_signature, \
-         patch("rekor_monitor.main.verify_inclusion") as mock_inclusion:
-
+    with (
+        patch("rekor_monitor.main.get_log_entry", return_value=fake_entry),
+        patch("rekor_monitor.main.get_verification_proof", return_value=fake_proof),
+        patch("rekor_monitor.main.extract_public_key", return_value=b"fake-public-key"),
+        patch("rekor_monitor.main.verify_artifact_signature") as mock_signature,
+        patch("rekor_monitor.main.verify_inclusion") as mock_inclusion,
+    ):
         from rekor_monitor.main import inclusion
 
         inclusion(123, str(artifact))
@@ -198,28 +197,19 @@ def test_inclusion_invalid_index():
 
 def test_consistency_success(capsys):
     # Create an older checkpoint.
-    old_checkpoint = {
-        "treeID": "111",
-        "treeSize": 10,
-        "rootHash": "old-root"
-    }
+    old_checkpoint = {"treeID": "111", "treeSize": 10, "rootHash": "old-root"}
 
     # Create a newer checkpoint from the same tree.
-    new_checkpoint = {
-        "treeID": "111",
-        "treeSize": 20,
-        "rootHash": "new-root"
-    }
+    new_checkpoint = {"treeID": "111", "treeSize": 20, "rootHash": "new-root"}
 
     # Simulate the consistency proof returned by Rekor.
-    fake_proof = {
-        "hashes": ["fake-hash"]
-    }
+    fake_proof = {"hashes": ["fake-hash"]}
 
-    with patch("rekor_monitor.main.get_latest_checkpoint", return_value=new_checkpoint), \
-         patch("rekor_monitor.main.requests.get") as mock_get, \
-         patch("rekor_monitor.main.verify_consistency") as mock_verify:
-
+    with (
+        patch("rekor_monitor.main.get_latest_checkpoint", return_value=new_checkpoint),
+        patch("rekor_monitor.main.requests.get") as mock_get,
+        patch("rekor_monitor.main.verify_consistency") as mock_verify,
+    ):
         mock_response = Mock()
         mock_response.json.return_value = fake_proof
         mock_get.return_value = mock_response

@@ -11,7 +11,6 @@ from rekor_monitor.merkle_proof import (
     verify_consistency,
     verify_inclusion,
 )
-
 from rekor_monitor.util import extract_public_key, verify_artifact_signature
 
 
