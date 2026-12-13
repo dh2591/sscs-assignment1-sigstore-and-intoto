@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 import pytest
 from cryptography.exceptions import InvalidSignature
 
-from util import extract_public_key, verify_artifact_signature
+from rekor_monitor.util import extract_public_key, verify_artifact_signature
 
 
 def test_extract_public_key():
@@ -15,8 +15,8 @@ def test_extract_public_key():
     fake_certificate.public_key.return_value = fake_public_key
 
     with patch(
-        "util.x509.load_pem_x509_certificate",
-        return_value=fake_certificate
+        "rekor_monitor.util.x509.load_pem_x509_certificate",
+        return_value=fake_certificate,
     ):
         result = extract_public_key(b"fake-certificate")
 
@@ -36,18 +36,10 @@ def test_verify_artifact_signature_success(tmp_path):
 
     fake_public_key = Mock()
 
-    with patch(
-        "util.load_pem_public_key",
-        return_value=fake_public_key
-    ):
-        verify_artifact_signature(
-            b"fake-signature",
-            b"fake-public-key",
-            str(artifact)
-        )
+    with patch("rekor_monitor.util.load_pem_public_key", return_value=fake_public_key):
+        verify_artifact_signature(b"fake-signature", b"fake-public-key", str(artifact))
 
     fake_public_key.verify.assert_called_once()
-
 
 
 def test_verify_artifact_signature_invalid(tmp_path):
@@ -59,18 +51,12 @@ def test_verify_artifact_signature_invalid(tmp_path):
     fake_public_key = Mock()
     fake_public_key.verify.side_effect = InvalidSignature()
 
-    with patch(
-        "util.load_pem_public_key",
-        return_value=fake_public_key
-    ):
+    with patch("rekor_monitor.util.load_pem_public_key", return_value=fake_public_key):
         # An invalid signature should stop verification.
         with pytest.raises(ValueError, match="Signature is invalid"):
             verify_artifact_signature(
-                b"fake-signature",
-                b"fake-public-key",
-                str(artifact)
+                b"fake-signature", b"fake-public-key", str(artifact)
             )
-
 
 
 def test_verify_artifact_signature_error(tmp_path, capsys):
@@ -81,15 +67,8 @@ def test_verify_artifact_signature_error(tmp_path, capsys):
     fake_public_key = Mock()
     fake_public_key.verify.side_effect = RuntimeError("Test error")
 
-    with patch(
-        "util.load_pem_public_key",
-        return_value=fake_public_key
-    ):
-        verify_artifact_signature(
-            b"fake-signature",
-            b"fake-public-key",
-            str(artifact)
-        )
+    with patch("rekor_monitor.util.load_pem_public_key", return_value=fake_public_key):
+        verify_artifact_signature(b"fake-signature", b"fake-public-key", str(artifact))
 
     output = capsys.readouterr().out
     assert "Exception in verifying artifact signature" in output
