@@ -1,7 +1,7 @@
 
 [project]
 name = "python-rekor-monitor-dh2591"
-version = "0.1.0"
+version = "0.1.1"
 description = "A Python tool for monitoring and verifying Sigstore Rekor transparency log entries"
 authors = [
     {name = "Dina Himed"}
