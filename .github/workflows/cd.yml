@@ -1,0 +1,80 @@
+name: Continuous Delivery
+
+# Run CD whenever a new tag is pushed.
+on:
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  cd:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download the repository code.
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # Set up Python.
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      # Install Poetry.
+      - name: Install Poetry
+        run: pip install poetry==2.5.1
+
+      # Install project dependencies.
+      - name: Install dependencies
+        run: poetry install
+
+      # Build the wheel and source distribution.
+      - name: Build package
+        run: poetry build
+
+    # Generate the Software Bill of Materials.
+      - name: Generate SBOM
+        run: |
+          poetry run cyclonedx-py environment \
+            "$(poetry env info --executable)" \
+            --output-format JSON \
+            --output-file sbom.json
+
+      # Generate SBOM attestations for the built packages.
+      - name: Attest SBOM
+        uses: actions/attest-sbom@v2
+        with:
+          subject-path: "dist/*"
+          sbom-path: "sbom.json"
+
+      # Upload the built packages to GitHub Actions.
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v5
+        with:
+          name: built-packages
+          path: dist/
+
+      # Upload the SBOM to GitHub Actions.
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: sbom
+          path: sbom.json
+
+      # Create a GitHub release with the packages and SBOM.
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            sbom.json
+          generate_release_notes: true

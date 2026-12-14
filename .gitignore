@@ -32,3 +32,7 @@ build/
 coverage.xml
 .coverage
 htmlcov/
+
+# Generated release artifacts
+sbom.json
+dist/
