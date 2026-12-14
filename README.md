@@ -97,3 +97,9 @@ See the `LICENSE` file for the project's stated license.
 ## Acknowledgments
 
 The original project template was provided for NYU CS-GY 9223: Software Supply Chain Security. The missing functionality and subsequent improvements were completed as part of the course assignments.
+
+[![Build Status](https://github.com/dh2591/sscs-assignment1-sigstore-and-intoto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dh2591/sscs-assignment1-sigstore-and-intoto/actions/workflows/ci.yml)
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dh2591/sscs-assignment1-sigstore-and-intoto/badge)](https://scorecard.dev/viewer/?uri=github.com/dh2591/sscs-assignment1-sigstore-and-intoto)
+
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18164/badge)](https://www.bestpractices.dev/projects/18164)

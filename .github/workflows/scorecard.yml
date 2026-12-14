@@ -1,0 +1,43 @@
+name: OpenSSF Scorecard
+
+# Run automatically on main and once a week.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '30 6 * * 1'  
+
+permissions: read-all
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      # Checkout the repository securely.
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # Run the security assessment and publish results.
+      - name: Run Scorecard analysis
+        uses: ossf/scorecard-action@v2.5.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+          fail_on_publish_error: true
+
+      # Upload the security assessment results.
+      - name: Upload Scorecard results
+        uses: actions/upload-artifact@v5
+        with:
+          name: scorecard-results
+          path: results.sarif
+          retention-days: 5
